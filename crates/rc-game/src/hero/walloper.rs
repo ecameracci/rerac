@@ -66,6 +66,9 @@ pub const LUNGE: i32 = 0x20;
 /// Ratchet's lunge sequence and the item's (the entry).
 pub const HERO_SEQ: u8 = 0x67;
 pub const ITEM_SEQ: u8 = 3;
+/// The update's hand scale (0x17b33c = 0.1), skipped while Ratchet's sequence B is 0x82.
+pub const HAND_SCALE: f32 = 0.1;
+pub const HAND_SHOWN_SEQ: u8 = 0x82;
 /// The item's class sounds: the swing (the weapon check) and the hit (`0x236cb8`).
 pub const SWING_SOUND: i32 = 0;
 pub const HIT_SOUND: i32 = 1;
@@ -309,9 +312,11 @@ fn rand_vec_ab(rng: &mut Rng, lo: f32, hi: f32) -> [f32; 3] {
     crate::targeting::polar(l, a, b)
 }
 
-/// The Walloper's item update `0x2d11c0` (module doc). The write of 0.1 to 0x17b33c while Ratchet's sequence B is not
-/// 0x82 has no reader in the level code (the Tesla Claw writes it too): not kept.
-pub fn update(hero: &mut Hero, table: &mut MobyTable, _anim: &dyn AnimCtl, env: &ItemEnv, hits: &mut dyn HitSink, rng: &mut Rng) {
+/// The Walloper's item update `0x2d11c0` (module doc). Every tick Ratchet's sequence B is not 0x82 it writes 0.1 to
+/// 0x17b33c, the scale +0xac of his joint record 11 (list 0, the hand): the springs `0x2273d0` then attach that node
+/// and his hand and fingers shrink inside the item ([`super::idle::joint::HAND`]).
+pub fn update(hero: &mut Hero, table: &mut MobyTable, anim: &dyn AnimCtl, env: &ItemEnv, hits: &mut dyn HitSink, rng: &mut Rng) {
+    if anim.view().seq_b != HAND_SHOWN_SEQ { hero.idle.joints[super::idle::joint::HAND].scale = HAND_SCALE; }
     let lunging = hero.state == LUNGE;
     let Some(it) = hero.items.slot.item.as_mut() else { return };
     let w = &mut hero.walloper;
