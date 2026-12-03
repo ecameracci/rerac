@@ -207,16 +207,19 @@ pub mod joint {
     /// Record 9 (list 12, the weapon arm): raised at a wall (`0x22b700`, [`super::Hero::arm_at_wall`]); the holding
     /// layers' arm angle in the special poses (`0x22e660`).
     pub const ARM: usize = 9;
+    /// Record 11 (list 0, the hand: joint 56 and the fingers under it; no springs): scale 0.1 from the Walloper's
+    /// update (0x17b33c, `0x2d11c0`), which hides his hand inside the item ([`crate::hero::walloper::update`]).
+    pub const HAND: usize = 10;
     /// Record 12 (list 21): follows the head look (/2.8, ×0.25).
-    pub const REC12: usize = 10;
+    pub const REC12: usize = 11;
     /// Records 13..16 (lists 25..28): the idle secondaries; the lean's y / z.
-    pub const SECONDARY: usize = 11;
+    pub const SECONDARY: usize = 12;
     /// Record 17 (list 24): scale from 0x15ee14.
-    pub const REC17: usize = 15;
+    pub const REC17: usize = 16;
     /// Record 18 (kind 1: Clank's list 0): the walk's sway of Clank on the back (`0x235e60`).
-    pub const CLANK0: usize = 16;
+    pub const CLANK0: usize = 17;
     /// The records the port models.
-    pub const COUNT: usize = 17;
+    pub const COUNT: usize = 18;
 }
 
 /// A node of Ratchet's joint-modifier list (moby `+0x64`) in the order the game links them (`AttachManipulator`
@@ -297,7 +300,7 @@ pub struct Idle {
     pub clank_fidget_timer: i32,
     /// 0x15ee14: record 17's scale source (approaches 0.92 by ≤ 0.05 per tick).
     pub rec17_scale: f32,
-    /// Records 0..9, 12..18 of the joint block 0x17ab00 (the others have no writer in the port).
+    /// Records 0..9, 11..18 of the joint block 0x17ab00 (record 10, list 6, has no writer in the port).
     pub joints: [JointRec; joint::COUNT],
     /// Ratchet's joint-modifier list (moby `+0x64`), head first: the attached joint records and eyelid nodes.
     pub manips: Vec<Manip>,
@@ -347,6 +350,7 @@ impl Idle {
                 JointRec::new(7, 8, 0x3dcc_cccd, 0x3e99_999a),
                 JointRec::new(8, 13, 0, 0),
                 JointRec::new(9, 12, 0, 0),
+                JointRec::new(11, 0, 0, 0),
                 JointRec::new(12, 21, 0x3df5_c28f, 0x3e99_999a),
                 JointRec::new(13, 25, 0x3c75_c28f, 0x3e99_999a),
                 JointRec::new(14, 26, 0x3c75_c28f, 0x3e99_999a),

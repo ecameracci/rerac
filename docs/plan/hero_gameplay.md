@@ -1394,7 +1394,7 @@ def +0x18 = 0 (no holding layer), no ammo. Module `hero/walloper.rs` (its doc ha
 | `0x2d11c0` +0x20 = 0 | → 2, the ten arc timers 0 (and the unread s16 arrays 0x1dc370 = 2 / 0x1dc388 = 1: n/a), fade timers `ticks(5)` / `ticks(20)` | `walloper::update` |
 | same, state 2, lunging | item key time ≥ 6: arcs active; glow 0x161704: `1 − A/5` while A runs, then 1 until key 12, then `B/20` while B runs, then 0 | same |
 | same, state 2, not lunging | timers reset; `MobyAnimBlend(item, 1, 0, ticks(12))` every tick | same (`items::blend_item`) |
-| same | 0x17b33c = 0.1 unless Ratchet's sequence B is 0x82 | n/a: no reader in the level code (the Tesla Claw writes it too) |
+| same | 0x17b33c = 0.1 unless Ratchet's sequence B is 0x82: the scale +0xac of his joint record 11 (0x17ab00 + 11·0xb0, list 0 = the hand), read by the springs `0x2273d0`, which attach its node: his hand and fingers shrink inside the item (the Tesla Claw writes it too) | `walloper::update` → `idle::joint::HAND` (2026-12-03; it was taken for unread before, and his fingers wrapped the Walloper) |
 | same, the arcs | timer −1 (≥ 0); at 0 while active: timer 2, alpha 0x40, `0x26cae0` (2 angles, 0.2), four segments turned ±10°..45° about the view ray; else the jitter `randf_sym(0, 0.1)` per axis, alpha 0x20 | same |
 | same | `RegisterDrawCallback2(0x2d1768, item)` | `Walloper::drawn` + `draw_callbacks::Callback::Walloper` (on Ratchet's moby) |
 | `0x2d1768` → `0x2d1830` | per live arc: core strip FX 14 (0xffffff, 0.05) and glow FX 16 (0x7f2020, 0.5, +0.2 each end), alpha × glow | `walloper::draw_quads` → `tesla::strip_colored` (the Tesla's `0x2d0748`, the same algorithm) |
