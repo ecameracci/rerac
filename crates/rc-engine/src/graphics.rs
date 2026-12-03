@@ -15,6 +15,7 @@
 //! | [`Water`] | Original (the GS blend of the water textures), Enhanced (clear by depth, reflections, a sun glint, foam at the shore; under water: absorption, caustics, light shafts) | crate::water_render, crate::sea_water (the seas), crate::scene_copy, crate::underwater_render |
 //! | [`Particles`] | Original (sprites cut where they meet the world), Soft (faded by their depth in front of it), Enhanced (Soft, bright effects light the world, glowing stars, restyled rain and snow, lit billowing smoke) | crate::particle_render (its `SMOKE`), crate::scene_copy, crate::particle_lights, crate::sky_stars, crate::flight_render, crate::weather_render |
 //! | [`Foliage`] | Original (the level's own plants only), Moderate, Lush (grass clumps on the grassy ground and more of the level's small plants) | crate::foliage |
+//! | [`Fur`] | Original (Ratchet as the game draws him), On (shell-layer fur on his furry parts) | crate::fur |
 //! | [`ModelDetail`] (the "Ratchet model detail" row) | Original (the game's mesh), Enhanced (Ratchet refined with curved triangles at load) | crate::model_detail, crate::moby_render |
 //! | [`Lighting`] | Original (the game's shadows), Simple (sun shadows in their place), Enhanced (Simple's shadows and every advanced lighting effect) | crate::shadow_render, crate::sun_shadow, crate::tie_lod ([`Lighting::game_shadows`], [`Lighting::sun_shadows`]); crate::sun_rays, crate::gi_render, crate::post_render ([`Lighting::enhanced`]; the rays also per level, [`LightShafts`]) |
 //! | [`Upscaler`] | Off (the 3D drawn at the frame's resolution), Ultra quality / Quality / Balanced / Performance (drawn at 1/1.3 .. 1/2 of it per axis and upscaled FSR 1-style; the HUD and menus at the frame's) | crate::upscale |
@@ -27,7 +28,7 @@
 //!
 //! Persisted in the port settings file (`crate::render_settings::save_key`); `RC_HUD`-style switches are not used here
 //! (`RC_HUD=0` already hides the HUD): `RC_GFX_ANTI_ALIASING`, `RC_GFX_HUD`, `RC_GFX_TEXTURES`, `RC_GFX_DETAIL`,
-//! `RC_GFX_DRAW_DISTANCE`, `RC_GFX_AMBIENT_OCCLUSION`, `RC_GFX_WATER`, `RC_GFX_PARTICLES`, `RC_GFX_FOLIAGE`, `RC_GFX_CLOUDS`, `RC_GFX_MODEL_DETAIL`,
+//! `RC_GFX_DRAW_DISTANCE`, `RC_GFX_AMBIENT_OCCLUSION`, `RC_GFX_WATER`, `RC_GFX_PARTICLES`, `RC_GFX_FOLIAGE`, `RC_GFX_FUR`, `RC_GFX_MODEL_DETAIL`, `RC_GFX_CLOUDS`,
 //! `RC_GFX_LIGHTING`, `RC_GFX_UPSCALER`, `RC_GFX_FRAME_SMOOTHING` (the keys below), `RC_MSAA=0|2|4|8` (Anti-aliasing Off or that
 //! multisampling), `RC_SHADOWS=1|dynamic` (Lighting Original / Enhanced, the older switch; `0`: crate::shadow_render)
 //! and `RC_GFX_PRESET=original|low|medium|high` (the file's options ignored; `enhanced`, the older preset, is Medium)
@@ -278,9 +279,9 @@ two_valued!(
     Enhanced = "enhanced"
 );
 two_valued!(
-    /// 3D clouds: Original (the row shows Off) is the game's painted sky alone.
-    Clouds, "clouds",
-    /// Ray-marched cumulus over the open daylight skies (crate::cloud_render).
+    /// Ratchet's fur: Original is his model as the game draws it.
+    Fur, "fur",
+    /// Shell-layer fur on his furry parts (crate::fur).
     On = "on"
 );
 two_valued!(
@@ -288,6 +289,12 @@ two_valued!(
     ModelDetail, "model_detail",
     /// Ratchet refined with curved triangles at load, his normals smoothed across UV seams (crate::model_detail).
     Enhanced = "enhanced"
+);
+two_valued!(
+    /// 3D clouds: Original (the row shows Off) is the game's painted sky alone.
+    Clouds, "clouds",
+    /// Ray-marched cumulus over the open daylight skies (crate::cloud_render).
+    On = "on"
 );
 /// How smoke and other sprites meet the world, and whether bright effects light it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -580,8 +587,9 @@ pub struct GraphicsSettings {
     pub lighting: Lighting,
     pub foliage: Foliage,
     pub upscaler: Upscaler,
-    pub clouds: Clouds,
+    pub fur: Fur,
     pub model: ModelDetail,
+    pub clouds: Clouds,
 }
 
 impl GraphicsSettings {
@@ -603,8 +611,9 @@ impl GraphicsSettings {
             lighting: pick(p, [Lighting::Original, Lighting::Original, Lighting::Simple, Lighting::Enhanced]),
             foliage: pick(p, [Foliage::Original, Foliage::Original, Foliage::Moderate, Foliage::Lush]),
             upscaler: pick(p, [Upscaler::Off, Upscaler::Balanced, Upscaler::Off, Upscaler::Off]),
-            clouds: pick(p, [Clouds::Original, Clouds::Original, Clouds::Original, Clouds::On]),
+            fur: pick(p, [Fur::Original, Fur::Original, Fur::Original, Fur::On]),
             model: pick(p, [ModelDetail::Original, ModelDetail::Original, ModelDetail::Original, ModelDetail::Enhanced]),
+            clouds: pick(p, [Clouds::Original, Clouds::Original, Clouds::Original, Clouds::On]),
         }
     }
 
@@ -612,7 +621,7 @@ impl GraphicsSettings {
     pub fn preset(&self) -> Preset { Preset::CHOSEN.into_iter().find(|&p| self.with_preset(p) == *self).unwrap_or(Preset::Custom) }
 
     /// Every settings-file key and value: the preset's, then each option's.
-    pub fn keys(&self) -> [(&'static str, &'static str); 14] {
+    pub fn keys(&self) -> [(&'static str, &'static str); 15] {
         fn kv<T: GfxOption>(v: T) -> (&'static str, &'static str) { (T::KEY, v.key()) }
         [
             (Preset::KEY, self.preset().key()),
@@ -627,8 +636,9 @@ impl GraphicsSettings {
             kv(self.lighting),
             kv(self.foliage),
             kv(self.upscaler),
-            kv(self.clouds),
+            kv(self.fur),
             kv(self.model),
+            kv(self.clouds),
         ]
     }
 
@@ -649,8 +659,9 @@ impl GraphicsSettings {
             lighting: file_lighting(&load).unwrap_or(base.lighting),
             foliage: val(&load, base.foliage),
             upscaler: val(&load, base.upscaler),
-            clouds: val(&load, base.clouds),
+            fur: val(&load, base.fur),
             model: val(&load, base.model),
+            clouds: val(&load, base.clouds),
         }
     }
 
@@ -674,8 +685,9 @@ impl GraphicsSettings {
         s.particles = env_value(s.particles);
         s.foliage = env_value(s.foliage);
         s.upscaler = env_value(s.upscaler);
-        s.clouds = env_value(s.clouds);
+        s.fur = env_value(s.fur);
         s.model = env_value(s.model);
+        s.clouds = env_value(s.clouds);
         s
     }
 
@@ -777,10 +789,12 @@ mod tests {
         let h = o.with_preset(Preset::High);
         assert_eq!((h.lighting, h.particles, h.foliage), (Lighting::Enhanced, Particles::Enhanced, Foliage::Lush));
         assert_eq!(o.with_preset(Preset::Low).upscaler, Upscaler::Balanced);
-        // Clouds: On on High only.
-        assert_eq!(Preset::CHOSEN.map(|p| o.with_preset(p).clouds), [Clouds::Original, Clouds::Original, Clouds::Original, Clouds::On]);
+        // Fur: On on High only.
+        assert_eq!(Preset::CHOSEN.map(|p| o.with_preset(p).fur), [Fur::Original, Fur::Original, Fur::Original, Fur::On]);
         // Ratchet model detail: Enhanced on High only.
         assert_eq!(Preset::CHOSEN.map(|p| o.with_preset(p).model), [ModelDetail::Original, ModelDetail::Original, ModelDetail::Original, ModelDetail::Enhanced]);
+        // Clouds: On on High only.
+        assert_eq!(Preset::CHOSEN.map(|p| o.with_preset(p).clouds), [Clouds::Original, Clouds::Original, Clouds::Original, Clouds::On]);
         // Any one option changed from a preset makes it Custom; Custom keeps the options.
         for p in Preset::CHOSEN {
             let s = o.with_preset(p);
@@ -790,8 +804,9 @@ mod tests {
                 GraphicsSettings { detail: Detail::Maximum, ..s },
                 GraphicsSettings { aa: AntiAliasing::X8, ..s },
                 GraphicsSettings { upscaler: if s.upscaler.on() { Upscaler::Off } else { Upscaler::Performance }, ..s },
-                GraphicsSettings { clouds: if s.clouds == Clouds::On { Clouds::Original } else { Clouds::On }, ..s },
+                GraphicsSettings { fur: if s.fur == Fur::On { Fur::Original } else { Fur::On }, ..s },
                 GraphicsSettings { model: if s.model == ModelDetail::Enhanced { ModelDetail::Original } else { ModelDetail::Enhanced }, ..s },
+                GraphicsSettings { clouds: if s.clouds == Clouds::On { Clouds::Original } else { Clouds::On }, ..s },
                 GraphicsSettings { lighting: if s.lighting.enhanced() { Lighting::Original } else { Lighting::Enhanced }, ..s },
             ];
             for c in changed {
@@ -837,7 +852,7 @@ mod tests {
     fn a_stored_preset_fills_the_options_the_file_lacks() {
         // An option added after the file was written takes the stored preset's value.
         let high = GraphicsSettings::default().with_preset(Preset::High);
-        let text: String = written("", &high).lines().filter(|l| !l.starts_with("foliage") && !l.starts_with("upscaler") && !l.starts_with("clouds") && !l.starts_with("model_detail")).map(|l| format!("{l}\n")).collect();
+        let text: String = written("", &high).lines().filter(|l| !l.starts_with("foliage") && !l.starts_with("upscaler") && !l.starts_with("fur") && !l.starts_with("model_detail") && !l.starts_with("clouds")).map(|l| format!("{l}\n")).collect();
         assert_eq!(GraphicsSettings::from_file(reader(&text)), high);
         // The options in the file win over the stored preset (a hand edit): Custom.
         let edited = text.replace("water = enhanced", "water = original");
@@ -922,6 +937,8 @@ mod tests {
         for &v in FrameSmoothing::ALL { assert_eq!(FrameSmoothing::parse(v.key()), Some(v)); }
         assert_eq!(FrameSmoothing::ALL[0], FrameSmoothing::default());
         for &v in Foliage::ALL { assert_eq!(Foliage::parse(v.key()), Some(v)); }
+        for &v in Fur::ALL { assert_eq!(Fur::parse(v.key()), Some(v)); }
+        assert_eq!((Fur::KEY, Fur::On.key(), Fur::default()), ("fur", "on", Fur::Original));
         assert_eq!(ModelDetail::ALL.iter().map(|v| v.key()).collect::<Vec<_>>(), ["original", "enhanced"]);
         for &v in ModelDetail::ALL { assert_eq!(ModelDetail::parse(v.key()), Some(v)); }
         assert!(!AmbientOcclusion::Original.on() && Water::Enhanced.on());
