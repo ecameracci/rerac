@@ -1,5 +1,58 @@
 # Changelog
 
+## v0.6.0-beta
+
+The first beta: the game can now update itself, and the enhanced graphics go further.
+
+### Updating
+
+- **Main menu → Options → Update** shows your version and the newest release. Choose **Update** to download and install it; the game restarts into the new version. Your settings, extracted game data, mods and memory card stay as they are.
+
+### Graphics
+
+- **Presets:** a Preset row at the top of Port Options sets every graphics option at once: Original, Low, Medium or High. Changing any option makes it Custom.
+- **Upscaling:** draws the 3D picture at a lower resolution and sharpens it back up to the screen's (Off, Ultra quality, Quality, Balanced, Performance), for more frames on slower machines. The HUD and menus stay at full resolution.
+- **HUD High resolution:** text, icons and the HUD are drawn at your screen's resolution, crisp instead of soft.
+- **Fur:** shell-layer fur on Ratchet, swaying a little as he moves.
+- **Ratchet model detail:** Enhanced gives Ratchet a smoother, rounder model.
+- **Clouds:** 3D clouds drift over the open daylight skies of Novalis, Kerwan, Eudora, Pokitaru and Kalebo III.
+- **Lighting Enhanced:** metal surfaces shine.
+- **Particles Enhanced:** smoke, steam and dust rise as soft, lit puffs, and Novalis's burning buildings billow smoke.
+- Lighting Enhanced: no beam of light around Ratchet indoors.
+- High preset: Fur, Ratchet model detail and Clouds are on; the other presets leave them off.
+
+### Mods
+
+- **Texture packs:** packs made for the PCSX2 emulator work as they are. Put a pack in the `texture_packs` folder next to the game and turn it on in **Main menu → Options → Mods** (see the README).
+
+### Fixes
+
+- Ratchet's fingers no longer show through the Walloper.
+
+From upstream ReRAC v0.3.9:
+
+- Batalia's and Pokitaru's waterfalls keep their white foam from every camera angle.
+- Cutscenes start and end cleanly: no flicker, no stray frame of play, and the fades ease in and out.
+- Cutscene cuts no longer click.
+- Music no longer keeps playing in slow motion while the game has it paused.
+- Sounds pause properly while a vendor is open.
+- Clank's footsteps stop when you switch back to Ratchet.
+- The Magneboots' struggling jump alternates between its two sounds again.
+- Helmets, the O2 mask, boots and gloves follow Ratchet's head and arm movements.
+- The wrench appears at the right moment when Ratchet climbs ledges.
+- The Glove of Doom's glow stays inside the glove.
+- The Bomb Glove aims where Ratchet is facing, prefers enemies over crates it cannot see, leads moving targets and throws further with gold upgrades while L1 or L2 is held.
+- The Decoy Glove and the Glove of Doom show the right landing spot on boats and the Metropolis train.
+- The Gold Bomb Glove throws further in first person.
+- Creatures fired from the Suck Cannon leave Ratchet's hand properly.
+- The Pokitaru jet no longer leaves the view zoomed after a crash.
+- Batalia's turret can be used again once the battle is won.
+- The mirrored-levels cheat no longer flashes black.
+- Gaspar's turret sounds no longer stack up after a death.
+- Oltanis no longer crashes after dying.
+- In the Hologuise, Clank and his pack squash along with Ratchet, and Clank's antenna light keeps its size.
+- Fly-by cameras zoom smoothly.
+
 ## v0.5.3-alpha
 
 - Water Enhanced: Quartu's green pools swirl, and Quartu's and Drek's Fleet's water tanks and green pool take the Enhanced look.
